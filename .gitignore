@@ -18,6 +18,9 @@
 # next.js
 /.next/
 /.next-*/
+backend/node_modules/
+.env
+backend/.env
 /dist/
 /out/
 
