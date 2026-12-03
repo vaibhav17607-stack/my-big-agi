@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Chat</title>
+</head>
+<body>
+  <h3>AI Chat (Via Backend Proxy)</h3>
+  <input id="prompt" type="text" placeholder="मैसेज लिखें..." />
+  <button id="sendBtn">भेजें</button>
+  <pre id="responseBox"></pre>
+
+  <script>
+    const promptInput = document.getElementById("prompt");
+    const sendBtn = document.getElementById("sendBtn");
+    const responseBox = document.getElementById("responseBox");
+
+    sendBtn.addEventListener("click", async () => {
+      const message = promptInput.value.trim();
+      if (!message) return;
+
+      responseBox.textContent = "जवाब आ रहा है...";
+
+      try {
+        const res = await fetch("http://localhost:5000/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message })
+        });
+
+        const data = await res.json();
+        responseBox.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        responseBox.textContent = "एरर: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

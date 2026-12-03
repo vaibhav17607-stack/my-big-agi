@@ -31,7 +31,8 @@ app.post('/api/chat', async (req, res) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: model || 'openrouter/auto',
+        model: model || 'openrouter/free',
+        max_token: 250,
         messages: [{ role: 'user', content: message }],
       }),
     });
