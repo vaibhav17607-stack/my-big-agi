@@ -22,11 +22,11 @@
       responseBox.textContent = "जवाब आ रहा है...";
 
       try {
-        const res = await fetch("https://my-big-agi-backend.vercel.app/api/chat] (https://my-big-agi-backend.vercel.app/api/chat)",{
+        const res = await fetch("https://my-big-agi-backend.vercel.app/api/chat",{
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message })
-        });
+      });
 
         const data = await res.json();
         responseBox.textContent = JSON.stringify(data, null, 2);
