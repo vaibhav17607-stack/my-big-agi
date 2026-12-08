@@ -2,36 +2,263 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <title>AI Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vaibhav AI — Smart AI Chat Assistant</title>
+  <meta name="description" content="Vaibhav AI ek fast aur smart web-based AI chat assistant hai jo sawalon ke turant aur sateek jawab deta hai." />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="Vaibhav AI — Smart AI Chat Assistant" />
+  <meta property="og:description" content="Web-based AI chat assistant powered by modern LLM APIs." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --user-msg: #2563eb;
+      --ai-msg: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.3px; }
+    .brand span { color: var(--accent); }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      margin-left: 18px;
+      font-size: 0.92rem;
+    }
+    nav a:hover { color: var(--text); }
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .hero h1 { font-size: 1.15rem; margin-bottom: 4px; }
+    .hero p { font-size: 0.9rem; color: var(--muted); }
+    .clear-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .clear-btn:hover { color: var(--text); border-color: var(--muted); }
+    .chat-box {
+      flex: 1;
+      min-height: 380px;
+      max-height: 60vh;
+      overflow-y: auto;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 82%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-msg);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--ai-msg);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .input-area {
+      display: flex;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 12px;
+    }
+    .input-area input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 0.98rem;
+      padding: 6px 8px;
+    }
+    .input-area button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .input-area button:hover { background: var(--accent-hover); }
+    .input-area button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .about-section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .about-section h2 { color: var(--text); font-size: 1rem; margin-bottom: 6px; }
+    footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+  </style>
 </head>
 <body>
-  <h3>AI Chat (Via Backend Proxy)</h3>
-  <input id="prompt" type="text" placeholder="मैसेज लिखें..." />
-  <button id="sendBtn">भेजें</button>
-  <pre id="responseBox"></pre>
+  <header>
+    <div class="brand">Vaibhav <span>AI</span></div>
+    <nav>
+      <a href="#chat">Chat</a>
+      <a href="#about">About</a>
+    </nav>
+  </header>
+
+  <main id="chat">
+    <section class="hero">
+      <div>
+        <h1>Personal AI Web Assistant</h1>
+        <p>Apna sawal neeche likhein aur turant AI se jawab paayein.</p>
+      </div>
+      <button class="clear-btn" id="clearBtn" type="button">Clear Chat</button>
+    </section>
+
+    <section class="chat-box" id="chatBox">
+      <div class="msg ai">Namaste! Main aapka AI assistant hoon. Main aaj aapki kya madad kar sakta hoon?</div>
+    </section>
+
+    <form class="input-area" id="chatForm">
+      <input type="text" id="promptInput" placeholder="Yahan apna message likhein..." autocomplete="off" required />
+      <button type="submit" id="sendBtn">Send</button>
+    </form>
+
+    <section class="about-section" id="about">
+      <h2>About This Platform</h2>
+      <p>Yeh ek cloud-hosted AI web application hai jiska frontend modern responsive web design par bana hai aur backend Vercel serverless infrastructure ke zariye OpenRouter LLM API se juda hai.</p>
+    </section>
+  </main>
+
+  <footer>
+    AI dwara diye gaye jawab informational purpose ke liye hain. Zaroori jankari verify zaroor karein.
+  </footer>
 
   <script>
-    const promptInput = document.getElementById("prompt");
+    const BACKEND_URL = "https://my-big-agi-backend.vercel.app/api/chat";
+    const chatBox = document.getElementById("chatBox");
+    const chatForm = document.getElementById("chatForm");
+    const promptInput = document.getElementById("promptInput");
     const sendBtn = document.getElementById("sendBtn");
-    const responseBox = document.getElementById("responseBox");
+    const clearBtn = document.getElementById("clearBtn");
 
-    sendBtn.addEventListener("click", async () => {
+    function addMessage(text, sender) {
+      const div = document.createElement("div");
+      div.className = "msg " + sender;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    clearBtn.addEventListener("click", () => {
+      chatBox.innerHTML = "";
+      addMessage("Chat clear ho gayi hai. Naya sawal poochein!", "ai");
+    });
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
       const message = promptInput.value.trim();
       if (!message) return;
 
-      responseBox.textContent = "जवाब आ रहा है...";
+      addMessage(message, "user");
+      promptInput.value = "";
+      sendBtn.disabled = true;
+
+      const loadingMsg = addMessage("Soch raha hoon...", "ai");
 
       try {
-        const res = await fetch("https://my-big-agi-backend.vercel.app/api/chat",{
+        const res = await fetch(BACKEND_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message })
-      });
+        });
 
         const data = await res.json();
-        responseBox.textContent = JSON.stringify(data, null, 2);
+
+        if (!res.ok) {
+          throw new Error(data.error || "Server se error aaya");
+        }
+
+        const reply =
+          data?.choices?.[0]?.message?.content ||
+          data?.reply ||
+          data?.response ||
+          JSON.stringify(data, null, 2);
+
+        loadingMsg.textContent = reply;
       } catch (err) {
-        responseBox.textContent = "एरर: " + err.message;
+        loadingMsg.textContent = "Error: " + err.message;
+      } finally {
+        sendBtn.disabled = false;
+        promptInput.focus();
       }
     });
   </script>
